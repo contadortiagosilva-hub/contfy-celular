@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://login.microsoftonline.com https://graph.microsoft.com https://*.1drv.com https://*.sharepoint.com https://*.livefilestore.com; form-action https://login.microsoftonline.com; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1f4e79">
+<title>Contfy Financeiro</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>Contfy <span>Financeiro</span></h1>
+  <button id="bt-atualizar" class="icone" title="Atualizar" hidden>&#x21bb;</button>
+</header>
+
+<main>
+  <section id="tela-config" hidden>
+    <h2>Primeiro acesso</h2>
+    <p>Informe a pasta do OneDrive que aparece no Contfy em <b>Preferências &gt; Financeiro</b>.</p>
+    <label>Pasta no OneDrive <input id="cfg-pasta" placeholder="Contfy/Celular" autocomplete="off"></label>
+    <button id="bt-entrar" class="primario">Entrar com a conta Microsoft</button>
+    <p class="fraco">O login é feito no site da Microsoft. Este aplicativo só lê e grava nessa pasta.</p>
+  </section>
+
+  <section id="tela-senha" hidden>
+    <h2>Senha do Financeiro</h2>
+    <p>A mesma definida no Contfy. Ela não é gravada neste aparelho.</p>
+    <form id="form-senha">
+      <input id="senha" type="password" autocomplete="current-password" placeholder="Senha" required>
+      <button class="primario">Abrir</button>
+    </form>
+  </section>
+
+  <section id="tela-dados" hidden>
+    <div id="cartoes"></div>
+    <nav id="visoes">
+      <button data-visao="hoje" class="ativo">Hoje</button>
+      <button data-visao="abertos">A receber</button>
+      <button data-visao="recebidos">Recebidos</button>
+    </nav>
+    <input id="busca" type="search" placeholder="Procurar cliente">
+    <ul id="lista"></ul>
+    <p id="rodape" class="fraco"></p>
+  </section>
+
+  <section id="tela-titulo" hidden>
+    <button id="bt-voltar" class="link">&larr; Voltar</button>
+    <div id="detalhe"></div>
+    <form id="form-baixa">
+      <h3>Dar baixa</h3>
+      <label>Recebido em <input id="bx-data" type="date" required></label>
+      <label>Valor recebido (R$) <input id="bx-valor" inputmode="decimal" required></label>
+      <label>Forma
+        <select id="bx-forma"><option>PIX</option><option>Boleto</option><option>Transferência</option>
+          <option>Dinheiro</option><option>Cartão</option><option>Outra</option></select>
+      </label>
+      <label>Observação <input id="bx-obs" maxlength="200"></label>
+      <button class="primario">Enviar baixa ao Contfy</button>
+      <p class="fraco">O Contfy lança a baixa na próxima sincronização. Se o computador já tiver recebido esta
+        cobrança, ele avisa e não duplica.</p>
+    </form>
+  </section>
+
+  <p id="mensagem" role="status" hidden></p>
+</main>
+
+<footer>
+  <button id="bt-sair" class="link" hidden>Sair da conta</button>
+  <button id="bt-trocar" class="link" hidden>Trocar pasta</button>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
