@@ -1,5 +1,5 @@
 // Guarda só os arquivos do aplicativo (para abrir rápido e sem rede). Nunca guarda dados do OneDrive.
-const VERSAO = "contfy-fin-1";
+const VERSAO = "contfy-fin-2";
 const ARQUIVOS = ["./", "index.html", "app.js", "cripto.js", "onedrive.js", "config.js", "estilo.css",
   "manifest.webmanifest", "icone-192.png", "icone-512.png"];
 

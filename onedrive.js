@@ -77,24 +77,40 @@ async function acesso() {
   }
 }
 
-function caminho(pasta, nome) {
+function item(pasta, nome) {
   const partes = `${pasta}/${nome}`.split("/").filter(Boolean).map(encodeURIComponent);
-  return `${GRAPH}/me/drive/root:/${partes.join("/")}:/content`;
+  return `${GRAPH}/me/drive/root:/${partes.join("/")}`;
+}
+const caminho = (pasta, nome) => `${item(pasta, nome)}:/content`;
+
+async function buscar(url, opcoes, etapa) {
+  try {
+    return await fetch(url, opcoes);
+  } catch {
+    throw new Error(`sem resposta do OneDrive ${etapa}`);
+  }
 }
 
 export async function baixar(pasta, nome) {
-  const r = await fetch(caminho(pasta, nome), { headers: { Authorization: `Bearer ${await acesso()}` } });
+  // 1) pede ao Graph o link de download do arquivo; 2) baixa pelo link (sem o token).
+  // Baixar direto por ".../content" não funciona no navegador: a resposta é um redirecionamento sem permissão (CORS).
+  const r = await buscar(item(pasta, nome), { headers: { Authorization: `Bearer ${await acesso()}` } },
+    "ao procurar o arquivo");
   if (r.status === 404) throw new Error(`Não achei "${nome}" na pasta "${pasta}" do OneDrive.`);
   if (r.status === 401) { sair(); throw new Error("ENTRAR"); }
   if (!r.ok) throw new Error(`OneDrive respondeu ${r.status}.`);
-  return r.json();
+  const link = (await r.json())["@microsoft.graph.downloadUrl"];
+  if (!link) throw new Error("O OneDrive não deu o link do arquivo.");
+  const d = await buscar(link, {}, "ao baixar o arquivo");
+  if (!d.ok) throw new Error(`OneDrive respondeu ${d.status} ao baixar o arquivo.`);
+  return JSON.parse(await d.text());
 }
 
 export async function enviar(pasta, nome, conteudo) {
-  const r = await fetch(caminho(pasta, nome), {
+  const r = await buscar(caminho(pasta, nome), {
     method: "PUT", body: JSON.stringify(conteudo),
     headers: { Authorization: `Bearer ${await acesso()}`, "Content-Type": "text/plain" },
-  });
+  }, "ao gravar a baixa");
   if (r.status === 401) { sair(); throw new Error("ENTRAR"); }
   if (!r.ok) throw new Error(`OneDrive respondeu ${r.status} ao gravar a baixa.`);
 }
